@@ -14,6 +14,7 @@ func TestKnowledgeCLIUsesRestrictedInvocation(t *testing.T) {
 		{"codex", "--yolo", "capture"},
 		{"claude", "--dangerously-skip-permissions", "capture_claude"},
 		{"gemini", "--yolo", "capture_gemini"},
+		{"agy", "--dangerously-skip-permissions", "capture_agy"},
 	} {
 		t.Run(tc.kind, func(t *testing.T) {
 			t.Setenv("CLIVOY_TEST_PROVIDER_CHILD", tc.capture)

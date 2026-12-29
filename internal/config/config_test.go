@@ -454,6 +454,8 @@ func TestModelCapabilities(t *testing.T) {
 	}{
 		{"omitted", "codex", "", true},
 		{"chat", "claude", `,"capabilities":["chat"]`, true},
+		{"Antigravity chat", "agy", `,"capabilities":["chat"]`, true},
+		{"Antigravity cannot analyze images", "agy", `,"capabilities":["chat","vision"]`, false},
 		{"Gemini chat", "gemini", `,"capabilities":["chat"]`, true},
 		{"Grok chat", "grok", `,"capabilities":["chat"]`, true},
 		{"Gemini cannot analyze images", "gemini", `,"capabilities":["chat","vision"]`, false},
@@ -495,7 +497,7 @@ func TestModelCapabilities(t *testing.T) {
 			t.Fatalf("default %s capabilities: %v", name, c.Models[name].Capabilities)
 		}
 	}
-	for _, name := range []string{"gemini", "grok"} {
+	for _, name := range []string{"gemini", "agy", "grok"} {
 		if !c.Providers[name].IsCLI() || !reflect.DeepEqual(c.Models[name].Capabilities, []string{"chat"}) {
 			t.Fatalf("default %s must be a text CLI: %+v", name, c.Models[name])
 		}
@@ -523,12 +525,14 @@ func TestExampleConfigurations(t *testing.T) {
 	}
 }
 
-func TestGrokCLIRejectsPersistentProjectDirectory(t *testing.T) {
-	c := Default()
-	p := c.Providers["grok"]
-	p.WorkDir = t.TempDir()
-	c.Providers["grok"] = p
-	if err := c.Validate(); err == nil || !strings.Contains(err.Error(), "omit work_dir") {
-		t.Fatalf("Grok must not load project hooks or MCP settings: %v", err)
+func TestIsolatedCLIsRejectPersistentProjectDirectory(t *testing.T) {
+	for _, kind := range []string{"grok", "agy"} {
+		c := Default()
+		p := c.Providers[kind]
+		p.WorkDir = t.TempDir()
+		c.Providers[kind] = p
+		if err := c.Validate(); err == nil || !strings.Contains(err.Error(), "omit work_dir") {
+			t.Fatalf("%s must not load project hooks or MCP settings: %v", kind, err)
+		}
 	}
 }

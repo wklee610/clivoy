@@ -23,11 +23,20 @@ type Resolution struct {
 	goos    string
 }
 
+// Supported reports whether kind has a native CLI adapter.
+func Supported(kind string) bool {
+	switch kind {
+	case "codex", "claude", "gemini", "agy", "grok":
+		return true
+	}
+	return false
+}
+
 // Resolve treats a nonempty configuredCommand as authoritative: only that
 // path, or that name in absolute PATH entries, is considered. An empty command
 // searches PATH followed by known user/system installation locations.
 func Resolve(kind, configuredCommand string) (Resolution, error) {
-	if kind != "codex" && kind != "claude" && kind != "gemini" && kind != "grok" {
+	if !Supported(kind) {
 		return Resolution{}, fmt.Errorf("unsupported CLI kind %q", kind)
 	}
 	home, _ := os.UserHomeDir()
@@ -70,7 +79,7 @@ type resolver struct {
 }
 
 func (r resolver) resolve(kind, configured string) (Resolution, error) {
-	if kind != "codex" && kind != "claude" && kind != "gemini" && kind != "grok" {
+	if !Supported(kind) {
 		return Resolution{}, fmt.Errorf("unsupported CLI kind %q", kind)
 	}
 	var candidates []string

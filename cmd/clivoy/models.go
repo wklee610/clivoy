@@ -41,7 +41,9 @@ func excludedCLIEnvironment(c config.Config, kind string) []string {
 	excluded := []string{c.APIKeyEnv}
 	for _, p := range c.Providers {
 		key := strings.ToUpper(p.APIKeyEnv)
-		if kind == "grok" && key == "XAI_API_KEY" || kind == "gemini" && (key == "GEMINI_API_KEY" || key == "GOOGLE_API_KEY") {
+		if kind == "grok" && key == "XAI_API_KEY" ||
+			kind == "gemini" && (key == "GEMINI_API_KEY" || key == "GOOGLE_API_KEY") ||
+			kind == "agy" && key == "GEMINI_API_KEY" {
 			continue
 		}
 		if p.APIKeyEnv != "" {

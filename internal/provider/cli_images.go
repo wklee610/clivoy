@@ -20,12 +20,20 @@ func (p *cliProvider) prepareInput(req engine.Request) (args []string, input str
 	args = p.args(req)
 	allowTools := p.kind == "codex" && p.hasCommandFlag("--yolo", "--dangerously-bypass-approvals-and-sandbox") || p.kind == "claude" && p.hasCommandFlag("--dangerously-skip-permissions")
 	input = cliPromptWithTools(req, allowTools)
-	if p.kind == "gemini" {
-		// Gemini expands @file references before sending the prompt. Preserve
+	if p.kind == "gemini" || p.kind == "agy" {
+		// Guard against @file expansion before sending the prompt. Preserve
 		// literal @ characters inside the JSON transcript without invoking it.
 		input = strings.ReplaceAll(input, "@", `\u0040`)
 	}
 	cleanup = func() {}
+	if p.kind == "agy" {
+		// One user event per process, even for a multi-turn transcript.
+		payload, err := json.Marshal(map[string]any{"event": "user", "message": map[string]string{"content": input}})
+		if err != nil {
+			return args, "", cleanup, engine.Invalid("could not encode Antigravity CLI input")
+		}
+		return args, string(payload) + "\n", cleanup, nil
+	}
 	var urls []string
 	for _, message := range req.Messages {
 		parts, parseErr := engine.ParseContent(message.Content)

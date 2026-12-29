@@ -7,7 +7,7 @@ Clivoy supports two separate image workflows:
 | Analyze images and return text | `/v1/chat/completions`, `/v1/responses`, `/v1/messages` | `chat`, `vision` | Codex CLI, Claude Code, or an HTTP vision model |
 | Generate images from a text prompt | `/v1/images/generations` | `image_generation` | An HTTP server with an OpenAI-compatible Images API |
 
-Gemini and Grok CLI adapters currently accept text only; use Codex, Claude or
+Gemini, Antigravity and Grok CLI adapters accept text only. Use Codex, Claude or
 a compatible HTTP vision backend for image input. Ollama vision models need an
 explicit alias with `capabilities: ["chat", "vision"]`; discovered and direct
 `ollama/<model-id>` names advertise `chat` only. The Ollama provider does not

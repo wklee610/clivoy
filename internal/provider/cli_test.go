@@ -42,11 +42,18 @@ func init() {
 		fmt.Println(`{"type":"message","role":"assistant","content":"Hel","delta":true}`)
 		fmt.Println(`{"type":"message","role":"assistant","content":"lo","delta":true}`)
 		fmt.Println(`{"type":"result","status":"success","stats":{"input_tokens":12,"output_tokens":3,"cached":10,"tool_calls":0}}`)
+	case "agy":
+		fmt.Println(`{"event":"init","init":{"permission_mode":"request-review"}}`)
+		fmt.Println(`{"event":"step_update","step_update":{"step_type":"user_input","text_delta":"hidden input"}}`)
+		fmt.Println(`{"event":"step_update","step_update":{"step_type":"agent_response","state":"ACTIVE","text_delta":"Hel"}}`)
+		fmt.Println(`{"event":"step_update","step_update":{"step_type":"agent_response","state":"DONE","text_delta":"lo"}}`)
+		fmt.Println(`{"event":"step_update","step_update":{"step_type":"checkpoint","text_delta":"internal"}}`)
+		fmt.Println(`{"event":"result","result":{"status":"SUCCESS","response":"Hello","usage":{"input_tokens":12,"output_tokens":3,"thinking_tokens":1,"cache_read_tokens":10}}}`)
 	case "claude_not_logged_in":
 		fmt.Fprintln(os.Stderr, "secret-provider-token-and-private-diagnostics")
 		fmt.Println(`{"type":"result","subtype":"success","is_error":true,"result":"Not logged in · Please run /login","num_turns":1}`)
 		os.Exit(1)
-	case "capture", "capture_claude", "capture_gemini":
+	case "capture", "capture_claude", "capture_gemini", "capture_agy":
 		cwd, _ := os.Getwd()
 		selectedEnv := map[string]string{}
 		for _, key := range []string{"CLIVOY_API_KEY", "CLIVOY_TEST_CUSTOM_KEY", "clivoy_test_http_key", "ANTHROPIC_API_KEY", "CLIVOY_TEST_KEEP", "HOME", "USERPROFILE", "NO_BROWSER", "GEMINI_CLI_SYSTEM_SETTINGS_PATH"} {
@@ -66,6 +73,8 @@ func init() {
 		capture, _ := json.Marshal(map[string]any{"args": os.Args[1:], "stdin": string(input), "cwd": cwd, "env": selectedEnv, "images": images, "settings": string(settings)})
 		if mode == "capture_claude" {
 			write(map[string]any{"type": "result", "subtype": "success", "result": string(capture)})
+		} else if mode == "capture_agy" {
+			write(map[string]any{"event": "result", "result": map[string]any{"status": "SUCCESS", "response": string(capture)}})
 		} else if mode == "capture_gemini" {
 			write(map[string]any{"type": "message", "role": "assistant", "content": string(capture), "delta": true})
 			fmt.Println(`{"type":"result","status":"success"}`)
@@ -138,7 +147,7 @@ func basicRequest() engine.Request {
 }
 
 func TestCLIOutputAndUsage(t *testing.T) {
-	for _, kind := range []string{"codex", "claude", "gemini"} {
+	for _, kind := range []string{"codex", "claude", "gemini", "agy"} {
 		t.Run(kind, func(t *testing.T) {
 			p := fakeCLI(t, kind, kind)
 			var deltas strings.Builder

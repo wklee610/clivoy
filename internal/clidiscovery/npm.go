@@ -10,6 +10,9 @@ import (
 )
 
 func (r resolver) npmWrapper(kind, command string) (Resolution, error) {
+	if kind == "agy" {
+		return Resolution{}, errors.New("unsupported Windows command wrapper; configure the native agy.exe executable")
+	}
 	entry := `node_modules\@openai\codex\bin\codex.js`
 	if kind == "claude" {
 		entry = `node_modules\@anthropic-ai\claude-code\cli.js`

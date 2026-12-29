@@ -364,10 +364,10 @@ func configuredRuntime(command string, args []string, out, errOut io.Writer, man
 	providers := make(map[string]engine.Provider, len(c.Providers))
 	for name, p := range c.Providers {
 		var backend engine.Provider
-		switch p.Type {
-		case "codex", "claude", "gemini", "grok":
+		switch {
+		case p.IsCLI():
 			backend, err = provider.NewCLI(p.Type, p.Command, p.WorkDir, excludedCLIEnvironment(c, p.Type)...)
-		case "openai", "ollama":
+		case p.Type == "openai" || p.Type == "ollama":
 			upstreamKey := ""
 			if p.APIKeyEnv != "" {
 				upstreamKey = os.Getenv(p.APIKeyEnv)

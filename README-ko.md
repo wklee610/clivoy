@@ -8,7 +8,7 @@
 
 </div>
 
-Clivoy는 **Codex, Claude, Gemini, Grok, Ollama**를 하나의 로컬 API로 사용할 수 있게 해줍니다.
+Clivoy는 **Codex, Claude, Gemini, Antigravity, Grok, Ollama**를 하나의 로컬 API로 사용할 수 있게 해줍니다.
 기존 CLI 로그인을 그대로 사용하고, 내 Ollama 서버에 연결합니다.
 **xAI API**나 다른 호환 모델 서버도 연결할 수 있습니다.
 OpenAI 또는 Anthropic SDK에서 서버 주소와 모델 이름만 지정하면 됩니다.
@@ -48,6 +48,7 @@ Go 1.25 이상으로 [소스에서 직접 빌드](docs/installation.md#build-fro
 | Codex | 로컬 Codex CLI | [CLI 설정](docs/providers.md#codex-and-claude) |
 | Claude | 로컬 Claude Code | [CLI 설정](docs/providers.md#codex-and-claude) |
 | Gemini | 로컬 Gemini CLI | [Gemini 설정](docs/providers.md#gemini-cli) |
+| Antigravity | 로컬 Antigravity CLI (`agy`) | [Antigravity 설정](docs/providers.md#antigravity-cli) |
 | Grok | 로컬 Grok Build CLI, 선택적으로 xAI API | [Grok 설정](docs/providers.md#grok-build-cli) |
 | Ollama | 로컬 Ollama 서버 | [Ollama 설정](docs/providers.md#ollama) |
 | vLLM, LiteLLM | OpenAI 호환 HTTP 서버 | [HTTP 설정](docs/providers.md#other-model-servers) |
@@ -85,10 +86,12 @@ curl -sS http://127.0.0.1:9610/v1/chat/completions \
   -d '{"model":"codex","messages":[{"role":"user","content":"안녕하세요!"}]}'
 ```
 
-설치한 CLI에 맞춰 `codex`를 `claude`, `gemini`, `grok`으로 바꾸면 됩니다.
+설치한 CLI에 맞춰 `codex`를 `claude`, `gemini`, `agy`, `grok`으로 바꾸면 됩니다.
+Antigravity는 `agy`로 기본 모델을 사용하거나 `clivoy models`에서 확인한
+`agy/<모델 ID>`로 특정 모델을 선택할 수 있습니다.
 [PowerShell 요청 예시](docs/installation.md#windows-powershell).
 
-새 설정에는 네 CLI 모델 이름과 로컬 Ollama 연결이 포함됩니다. 기존 설정을 사용 중이면
+새 설정에는 다섯 가지 CLI 모델 이름과 로컬 Ollama 연결이 포함됩니다. 기존 설정을 사용 중이면
 [필요한 제공자 항목을 추가](docs/providers.md#existing-configurations)하세요.
 새 초기화에는 [Markdown 문서 질의용 `infra` 모델](#내-문서에-질문하기)도 포함됩니다.
 xAI API에 직접 연결하려면 [Grok API 설정](docs/providers.md#grok-xai-api)을 참고하세요.
@@ -174,7 +177,7 @@ Anthropic SDK는 같은 키와 `base_url="http://127.0.0.1:9610"`을 사용합�
 - 로컬 API 키, 요청 제한 시간, 크기가 제한된 요청 대기열
 
 CLI 연결은 대화 내용을 하나의 프롬프트로 변환합니다. API 도구 호출과 샘플링 설정은
-지원하지 않으며, Gemini와 Grok CLI는 현재 텍스트만 지원합니다. 스트리밍 응답 단위는
+지원하지 않으며, Gemini, Antigravity, Grok CLI는 현재 텍스트만 지원합니다. 스트리밍 응답 단위는
 제공자마다 다릅니다. 이어지는 대화에서는 이전 메시지도 함께 보내세요.
 각 회사 API의 일부 기능을 지원하며, 자세한 차이는 [호환성 가이드](docs/compatibility.md)에 있습니다.
 
@@ -183,7 +186,7 @@ CLI는 내 사용자 계정으로 실행되며 OS 수준으로 격리되지 않�
 
 ## 더 알아보기
 
-- [Gemini, Grok, Ollama 연결](docs/providers.md)
+- [Gemini, Antigravity, Grok, Ollama 연결](docs/providers.md)
 - [이미지 입력과 생성](docs/images.md)
 - [Markdown·Obsidian RAG](docs/knowledge.md)
 - [설정 예시](examples) · [패키지 배포](docs/distribution.md)

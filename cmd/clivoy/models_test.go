@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 	"testing/synctest"
@@ -35,12 +36,12 @@ func TestModelInspectionBeforeInitDoesNotCreateState(t *testing.T) {
 	if err := listModelsWithDiscovery(nil, &out, &diagnostics, discover); err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{"codex/reported-model", "claude/reported-model", "gemini/reported-model", "grok", "SOURCE"} {
+	for _, want := range []string{"codex/reported-model", "claude/reported-model", "gemini/reported-model", "agy/reported-model", "grok", "SOURCE"} {
 		if !strings.Contains(out.String(), want) {
 			t.Fatalf("missing model choice %q", want)
 		}
 	}
-	if queries != 4 || !strings.Contains(diagnostics.String(), "grok: CLI not installed") {
+	if queries != 5 || !strings.Contains(diagnostics.String(), "grok: CLI not installed") {
 		t.Fatalf("default models command did not query each CLI: queries=%d warnings=%s", queries, diagnostics.String())
 	}
 	for _, invented := range []string{"claude/sonnet", "gemini/pro", "grok/reported-model"} {
@@ -124,7 +125,7 @@ func TestCachedModelChoicesPreserveExplicitAliases(t *testing.T) {
 	if m := models["codex/future-code-model"]; m.Provider != "codex" || m.Model != "future-code-model" {
 		t.Fatalf("cache model was not qualified: %+v", m)
 	}
-	if len(c.Models) != 4 {
+	if !reflect.DeepEqual(c.Models, config.Default().Models) {
 		t.Fatal("catalog discovery mutated configuration")
 	}
 	c.Models["codex/future-code-model"] = config.Model{Provider: "claude", Model: "pinned-model", Capabilities: []string{"chat"}}
@@ -144,7 +145,7 @@ func TestNativeLoginKeySurvivesMatchingHTTPBackend(t *testing.T) {
 	c.Providers["xai"] = config.Provider{Type: "openai", APIKeyEnv: "XAI_API_KEY"}
 	c.Providers["google"] = config.Provider{Type: "openai", APIKeyEnv: "GEMINI_API_KEY"}
 	c.Providers["other"] = config.Provider{Type: "openai", APIKeyEnv: "PRIVATE_UPSTREAM_KEY"}
-	for _, kind := range []string{"codex", "claude", "gemini", "grok"} {
+	for _, kind := range []string{"codex", "claude", "gemini", "agy", "grok"} {
 		blocked := map[string]bool{}
 		for _, name := range excludedCLIEnvironment(c, kind) {
 			blocked[strings.ToUpper(name)] = true
@@ -152,7 +153,7 @@ func TestNativeLoginKeySurvivesMatchingHTTPBackend(t *testing.T) {
 		if !blocked["CLIVOY_API_KEY"] || !blocked["PRIVATE_UPSTREAM_KEY"] {
 			t.Fatalf("%s received unrelated gateway or backend credentials", kind)
 		}
-		if blocked["XAI_API_KEY"] != (kind != "grok") || blocked["GEMINI_API_KEY"] != (kind != "gemini") {
+		if blocked["XAI_API_KEY"] != (kind != "grok") || blocked["GEMINI_API_KEY"] != (kind != "gemini" && kind != "agy") {
 			t.Fatalf("%s native login credential handling is incorrect", kind)
 		}
 	}

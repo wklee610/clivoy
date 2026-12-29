@@ -1,7 +1,7 @@
 # API and backend compatibility
 
 Clivoy is a Go gateway with OpenAI and Anthropic API frontends. It can run local
-Codex, Claude, Gemini and Grok Build CLIs or call a server that exposes OpenAI
+Codex, Claude, Gemini, Antigravity and Grok Build CLIs or call a server that exposes OpenAI
 Chat Completions and, for image generation, the OpenAI-compatible Images API.
 xAI, vLLM, Ollama and LiteLLM connect through that HTTP interface; Clivoy does not
 embed an inference engine or require a GPU to start.
@@ -9,7 +9,7 @@ embed an inference engine or require a GPU to start.
 ```text
 OpenAI SDK ──────┐                         ┌─ Codex CLI
 Anthropic SDK ───┼─ Clivoy ─ model alias ───┼─ Claude CLI
-LiteLLM proxy ───┘                         ├─ Gemini CLI / Grok Build CLI
+LiteLLM proxy ───┘                         ├─ Gemini CLI / Antigravity CLI / Grok Build CLI
                                           └─ OpenAI Chat Completions server
                                              (xAI / vLLM / Ollama / LiteLLM)
 ```
@@ -50,7 +50,7 @@ Image edits, image generation streaming, audio, uploaded files, embeddings,
 batches, Realtime, provider-hosted tools,
 extended thinking and vendor-specific beta features are outside the supported
 surface. All CLI backends return text. Codex and Claude accept inline image
-input; Gemini and Grok CLI are text-only. Arbitrary SDK tool execution and
+input; Gemini, Antigravity and Grok CLI are text-only. Arbitrary SDK tool execution and
 sampling controls are not supported by the CLI adapters. The HTTP backend's tool
 and sampling behavior still depends on the selected model and upstream server configuration.
 
@@ -58,7 +58,7 @@ For CLI backends, `max_tokens` / `max_output_tokens` is a request in the prompt,
 not an enforced token limit. Message history, including system and developer
 messages, is serialized into a CLI prompt; it does not guarantee the same role
 priority as the vendors' native APIs. Codex streams completed agent messages;
-Claude, Gemini and Grok can emit partial text. SSE events are not guaranteed to
+Claude, Gemini, Antigravity and Grok can emit partial text. SSE events are not guaranteed to
 correspond to single tokens. CLI-reported usage can also differ from a hosted
 API's accounting.
 CLI images are attached in order with numbered prompt references; native API
@@ -67,7 +67,8 @@ HTTP backends preserve image blocks and can accept HTTP(S) image URLs, which
 Clivoy does not fetch. See [image support](images.md) for formats and limits.
 
 The adapters target the command-line options and JSON event formats inspected in
-Codex CLI 0.159.2, Claude Code 2.1.91 and Gemini CLI 0.26.0, plus the documented
+Codex CLI 0.159.2, Claude Code 2.1.91, Gemini CLI 0.26.0 and
+[Antigravity CLI 1.6.5](https://antigravity.google/docs/cli/headless/), plus the documented
 Grok Build [headless interface](https://docs.x.ai/build/cli/headless-scripting).
 Tests use fixture processes rather than
 authenticated live CLI calls. Older versions may lack required flags. See the
@@ -144,6 +145,7 @@ does not save a configuration or credentials.
 | Codex | App-server `model/list` |
 | Claude | Stream-JSON initialization control response's `models` |
 | Gemini | ACP `session/new` response's `models.availableModels` |
+| Antigravity | `agy --no-server models` (model ID and display name) |
 | Grok | ACP `_x.ai/models/list` |
 | Ollama | HTTP `GET /models` under its configured API prefix |
 
@@ -164,7 +166,7 @@ Restart to update it; `clivoy models` does not reload a running server.
 
 All three conversation APIs accept `<configured-provider-name>/<native-model-id>`
 for CLI and Ollama providers, including streaming. Examples are `codex/gpt-6.1-sol`,
-`claude/sonnet`, `gemini/flash`, `grok/<model-id>` and `ollama/llama3.2:3b`.
+`claude/sonnet`, `gemini/flash`, `agy/<model-id>`, `grok/<model-id>` and `ollama/llama3.2:3b`.
 The suffix is passed as the CLI's `--model` value or the Ollama request's `model`.
 It must be 1–256 ASCII characters, begin with a letter or digit, and contain only
 letters, digits or `_-.:/[]`.
@@ -179,9 +181,9 @@ whether they work. Generic `openai` backends and `/v1/images/generations` retain
 configured-alias routing only. Codex metadata uses the documented
 [`model/list` interface](https://learn.chatgpt.com/docs/app-server);
 Claude accepts its documented [selectors and full model IDs](https://code.claude.com/docs/en/model-config).
-See [Gemini](providers.md#gemini-cli) and [Grok](providers.md#grok-build-cli)
-for their selection behavior. Grok's `grok` alias can use its CLI default without
-hard-coding a versioned model.
+See [Gemini](providers.md#gemini-cli), [Antigravity](providers.md#antigravity-cli)
+and [Grok](providers.md#grok-build-cli)
+for their selection behavior. Both `agy` and `grok` use their CLI defaults when the alias omits `model`.
 
 ## Ollama model selection
 
