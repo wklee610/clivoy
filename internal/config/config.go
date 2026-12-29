@@ -12,6 +12,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/wklee610/clivoy/internal/clidiscovery"
 	"github.com/wklee610/clivoy/internal/state"
 )
 
@@ -24,7 +25,7 @@ type Provider struct {
 }
 
 func (p Provider) IsCLI() bool {
-	return p.Type == "codex" || p.Type == "claude" || p.Type == "gemini" || p.Type == "grok"
+	return clidiscovery.Supported(p.Type)
 }
 
 func (p Provider) SupportsNativeModels() bool {
@@ -98,13 +99,15 @@ func Default() Config {
 		RequestTimeout: "5m", MaxConcurrent: 8, MaxQueue: 32, MaxBodyBytes: 32 << 20,
 		Providers: map[string]Provider{
 			"codex": {Type: "codex"}, "claude": {Type: "claude"},
-			"gemini": {Type: "gemini"}, "grok": {Type: "grok"},
+			"gemini": {Type: "gemini"}, "agy": {Type: "agy"},
+			"grok":   {Type: "grok"},
 			"ollama": {Type: "ollama"},
 		},
 		Models: map[string]Model{
 			"codex":  {Provider: "codex", Capabilities: []string{"chat", "vision"}},
 			"claude": {Provider: "claude", Capabilities: []string{"chat", "vision"}},
 			"gemini": {Provider: "gemini", Capabilities: []string{"chat"}},
+			"agy":    {Provider: "agy", Capabilities: []string{"chat"}},
 			"grok":   {Provider: "grok", Capabilities: []string{"chat"}},
 		},
 	}
@@ -228,15 +231,15 @@ func (c Config) Validate() error {
 		if err := p.Command.validate(); err != nil {
 			return fmt.Errorf("provider %q: %w", name, err)
 		}
-		switch p.Type {
-		case "codex", "claude", "gemini", "grok":
+		switch {
+		case p.IsCLI():
 			if p.BaseURL != "" || p.APIKeyEnv != "" {
 				return fmt.Errorf("provider %q: base_url and api_key_env apply only to HTTP providers", name)
 			}
-			if p.Type == "grok" && p.WorkDir != "" {
-				return fmt.Errorf("provider %q: Grok CLI requires a temporary working directory; omit work_dir", name)
+			if (p.Type == "grok" || p.Type == "agy") && p.WorkDir != "" {
+				return fmt.Errorf("provider %q: %s CLI requires a temporary working directory; omit work_dir", name, p.Type)
 			}
-		case "openai", "ollama":
+		case p.Type == "openai" || p.Type == "ollama":
 			if p.Type == "openai" && p.BaseURL == "" {
 				return fmt.Errorf("provider %q: base_url is required", name)
 			}
@@ -277,7 +280,7 @@ func (c Config) Validate() error {
 		if capabilities["vision"] && !capabilities["chat"] {
 			return fmt.Errorf("model %q: vision requires chat capability", name)
 		}
-		if capabilities["vision"] && (p.Type == "gemini" || p.Type == "grok") {
+		if capabilities["vision"] && (p.Type == "gemini" || p.Type == "agy" || p.Type == "grok") {
 			return fmt.Errorf("model %q: %s CLI supports text chat only", name, p.Type)
 		}
 		if capabilities["image_generation"] && p.Type != "openai" {

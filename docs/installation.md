@@ -26,11 +26,11 @@ archive from [GitHub Releases](https://github.com/wklee610/clivoy/releases/lates
 and verify it against the release's `checksums.txt`. Extract the archive and
 put the executable on `PATH`, or run it directly from the extracted directory.
 
-Next, [set up one provider](providers.md): Codex, Claude Code, Gemini CLI, Grok
-Build or Ollama. Clivoy uses the login of the user who starts a CLI. You do not
-have to install all four CLIs. For Ollama, start its local server and download a
-model using the [Ollama setup](providers.md#ollama); new Clivoy configurations
-already include the local connection. The xAI API needs a key and explicit setup.
+Next, [set up one provider](providers.md). Choose Codex, Claude Code, Gemini CLI,
+Antigravity CLI, Grok Build or Ollama. Clivoy uses the login of the user who
+starts a CLI. Install only the CLIs you need. For Ollama, start its local
+server and download a model using the [Ollama setup](providers.md#ollama).
+New Clivoy configurations already include the local connection. The xAI API needs a key and explicit setup.
 
 ## Build from source
 
@@ -58,7 +58,7 @@ curl -sS http://127.0.0.1:9610/v1/chat/completions \
   -d '{"model":"codex","messages":[{"role":"user","content":"Say hello."}]}'
 ```
 
-Use `claude`, `gemini` or `grok` in place of `codex` for another installed CLI,
+Use `claude`, `gemini`, `agy` or `grok` in place of `codex` for another installed CLI,
 or `ollama/llama3.2:3b` after preparing that model in Ollama.
 The request calls the selected provider and uses that account's quota.
 
@@ -79,7 +79,7 @@ Invoke-RestMethod -Method Post -Uri "http://127.0.0.1:9610/v1/chat/completions" 
     -Headers $headers -ContentType "application/json" -Body ([System.Text.Encoding]::UTF8.GetBytes($body))
 ```
 
-Use `claude`, `gemini` or `grok` in place of `codex` for another installed CLI,
+Use `claude`, `gemini`, `agy` or `grok` in place of `codex` for another installed CLI,
 or `ollama/llama3.2:3b` after preparing that model in Ollama.
 Use `.\clivoy.exe status` and `.\clivoy.exe stop` to manage the server.
 

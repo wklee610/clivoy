@@ -39,9 +39,8 @@ func Discover(ctx context.Context, kind, configuredCommand string) ([]Model, err
 			{ID: "flash-lite", Name: "Gemini Flash Lite alias", Capabilities: []string{"chat"}},
 			{ID: "pro", Name: "Gemini Pro alias", Capabilities: []string{"chat"}},
 		}, nil
-	case "grok":
-		// Grok's configured alias uses its default; explicit model selectors are
-		// passed through as grok/<model-id> without claiming an account catalog.
+	case "agy", "grok":
+		// No static selectors. Use the CLI default or pass a native model ID.
 		return nil, nil
 	case "claude":
 		return []Model{
@@ -65,7 +64,7 @@ func Discover(ctx context.Context, kind, configuredCommand string) ([]Model, err
 		}
 		return readCodexCache(filepath.Join(root, "models_cache.json"))
 	default:
-		return nil, errors.New("model discovery supports only codex, claude, gemini, and grok providers")
+		return nil, errors.New("model discovery supports only codex, claude, gemini, agy, and grok providers")
 	}
 }
 

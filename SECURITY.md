@@ -94,7 +94,8 @@ Each request uses a private directory in the operating system's temporary
 directory unless a working directory was explicitly configured. The request
 directory is removed after execution. CLI subprocesses exclude Clivoy's server
 key and unrelated configured upstream key environment variables. Gemini retains
-its native `GEMINI_API_KEY` and `GOOGLE_API_KEY`, and Grok retains `XAI_API_KEY`,
+its native `GEMINI_API_KEY` and `GOOGLE_API_KEY`, Antigravity retains
+`GEMINI_API_KEY`, and Grok retains `XAI_API_KEY`,
 even when those variables also authenticate their HTTP provider. The gateway key is always
 excluded, even if configured with a provider's native variable name.
 Native CLI credentials and caches remain in their own locations; the Clivoy
@@ -122,7 +123,7 @@ catalog. Server startup still uses local CLI metadata/selectors and an Ollama
 query; the inspection command does not reload that server catalog or save its
 results to Clivoy's configuration.
 
-Gemini and Grok CLI adapters currently accept text only.
+Gemini, Antigravity and Grok CLI adapters currently accept text only.
 Image input is bounded by body size, image count and decoded inline byte limits.
 Codex image attachments use private temporary files removed after execution;
 Claude receives base64 images on stdin. Remote image URLs are only passed to HTTP
@@ -158,6 +159,15 @@ still come from the native CLI environment and user settings. Gemini's own cache
 and session logs remain in its home directory under its retention settings;
 Clivoy removes its temporary working directory and settings; the CLI's own
 history is retained according to its settings.
+
+Antigravity runs in a fresh request directory with an embedded server
+(`--no-server`), slash commands and skill expansion disabled, and the terminal
+sandbox requested. The sandbox depends on host support. Clivoy sets review mode
+and [session permission rules](https://antigravity.google/docs/permissions/?tab=cli)
+to deny file reads and writes, shell commands, web reads, browser navigation
+and MCP calls. The `models` command only lists metadata. Native settings,
+hooks, plugins, login data and session records remain under the CLI account's
+control. Use a dedicated account with trusted configuration for this service.
 
 Grok Build runs with a private temporary `GROK_HOME` and request working directory.
 It rejects `work_dir` configuration to avoid importing project configuration.
@@ -204,7 +214,7 @@ native authentication. Extra `command` arguments, including `--yolo` and
 `--dangerously-skip-permissions`, and `work_dir` are not inherited. Each request
 uses a temporary working directory. Codex retains read-only execution and
 disables shell, app, plugin, browser, code-mode and related integrations; Claude
-uses an empty tool list and no user/project settings sources. Gemini and Grok
+uses an empty tool list and no user/project settings sources. Gemini, Antigravity and Grok
 use their restricted integration settings. Ordinary models retain their
 configured execution options. These are CLI controls, not a new OS isolation
 boundary; a dedicated account or container remains necessary for stronger

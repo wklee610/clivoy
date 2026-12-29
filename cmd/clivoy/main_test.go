@@ -223,7 +223,7 @@ func TestDiscoveredCommandsPreserveOverridesAndCLIEntrypoints(t *testing.T) {
 	if !reflect.DeepEqual(c.Providers["codex"].Command, config.Command{"/custom/codex", "--yolo"}) {
 		t.Fatal("explicit command was changed")
 	}
-	for _, name := range []string{"claude", "gemini"} {
+	for _, name := range []string{"claude", "gemini", "agy"} {
 		if !reflect.DeepEqual(c.Providers[name].Command, config.Command{"/installed/" + name}) {
 			t.Fatalf("%s saved the interpreter instead of the CLI entrypoint", name)
 		}
@@ -241,12 +241,17 @@ func TestInitMissingCLIGuidance(t *testing.T) {
 	var called []string
 	reportMissingCLIs(c, path, &out, func(kind, command string) (clidiscovery.Resolution, error) {
 		called = append(called, kind)
-		if kind == "claude" || kind == "gemini" || kind == "grok" {
+		if kind == "claude" || kind == "gemini" || kind == "agy" || kind == "grok" {
 			return clidiscovery.Resolution{}, errors.New("not found")
 		}
 		return clidiscovery.Resolution{Path: "/installed/codex"}, nil
 	})
-	if len(called) != 4 || !strings.Contains(out.String(), "providers.claude.command") || !strings.Contains(out.String(), "providers.gemini.command") || !strings.Contains(out.String(), "providers.grok.command") || !strings.Contains(out.String(), strconv.Quote(path)) || !strings.Contains(out.String(), "absolute path") {
+	for _, name := range []string{"agy", "claude", "gemini", "grok"} {
+		if !strings.Contains(out.String(), "providers."+name+".command") {
+			t.Fatalf("missing command guidance for %s", name)
+		}
+	}
+	if len(called) != 5 || !strings.Contains(out.String(), strconv.Quote(path)) || !strings.Contains(out.String(), "absolute path") {
 		t.Fatal("missing CLI guidance did not identify the correct config field and file")
 	}
 	if strings.Contains(out.String(), "providers.codex.command") || strings.Contains(out.String(), "http") {

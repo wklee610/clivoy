@@ -28,7 +28,7 @@ func Refresh(ctx context.Context, kind, configuredCommand string, excludedEnv ..
 		return DiscoverGemini(ctx, configuredCommand, excludedEnv...)
 	case "grok":
 		return DiscoverGrok(ctx, configuredCommand, excludedEnv...)
-	case "codex", "claude":
+	case "codex", "claude", "agy":
 	default:
 		return nil, errors.New("unsupported CLI model discovery provider")
 	}
@@ -39,7 +39,9 @@ func Refresh(ctx context.Context, kind, configuredCommand string, excludedEnv ..
 	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
 	args := []string{"app-server", "--listen", "stdio://"}
-	if kind == "claude" {
+	if kind == "agy" {
+		args = []string{"--no-server", "models"}
+	} else if kind == "claude" {
 		// Bare mode avoids user hooks, plugin sync, OAuth/keychain reads and
 		// background prefetches. This is a CLI catalog, not an access check.
 		args = []string{"--bare", "--print", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose", "--tools", "", "--strict-mcp-config", "--mcp-config", `{"mcpServers":{}}`, "--disable-slash-commands", "--no-session-persistence", "--settings", `{"disableAllHooks":true}`}
@@ -55,6 +57,9 @@ func Refresh(ctx context.Context, kind, configuredCommand string, excludedEnv ..
 	cmd.Stderr = io.Discard
 	cmd.WaitDelay = 100 * time.Millisecond
 	configureProcess(cmd)
+	if kind == "agy" {
+		return agyModels(ctx, cmd)
+	}
 	input, err := cmd.StdinPipe()
 	if err != nil {
 		return nil, discoveryError(kind)

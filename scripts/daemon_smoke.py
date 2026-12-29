@@ -162,7 +162,7 @@ class DaemonSmoke(unittest.TestCase):
         status, models = self.request(address, "/v1/models", key)
         self.assertEqual(status, 200)
         self.assertEqual(models["object"], "list")
-        self.assertTrue({"codex", "claude", "gemini", "grok"}.issubset({model["id"] for model in models["data"]}))
+        self.assertTrue({"codex", "claude", "gemini", "agy", "grok"}.issubset({model["id"] for model in models["data"]}))
         # The control credential must not authorize public API requests.
         self.assertEqual(self.request(address, "/v1/models", state["token"])[0], 401)
 

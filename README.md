@@ -8,7 +8,7 @@
 
 </div>
 
-Clivoy lets your apps use **Codex, Claude, Gemini, Grok and Ollama** through one
+Clivoy lets your apps use **Codex, Claude, Gemini, Antigravity, Grok and Ollama** through one
 local API. It uses your existing CLI logins and connects to your Ollama server.
 You can also connect the **xAI API** or other compatible model servers.
 Use an OpenAI or Anthropic SDK, change the base URL, and choose a model.
@@ -48,6 +48,7 @@ Set up **only the provider you want to use**:
 | Codex | Local Codex CLI | [CLI setup](docs/providers.md#codex-and-claude) |
 | Claude | Local Claude Code | [CLI setup](docs/providers.md#codex-and-claude) |
 | Gemini | Local Gemini CLI | [Gemini setup](docs/providers.md#gemini-cli) |
+| Antigravity | Local Antigravity CLI (`agy`) | [Antigravity setup](docs/providers.md#antigravity-cli) |
 | Grok | Local Grok Build CLI; optional xAI API | [Grok setup](docs/providers.md#grok-build-cli) |
 | Ollama | Local Ollama server | [Ollama setup](docs/providers.md#ollama) |
 | vLLM, LiteLLM | OpenAI-compatible HTTP server | [HTTP setup](docs/providers.md#other-model-servers) |
@@ -87,10 +88,10 @@ curl -sS http://127.0.0.1:9610/v1/chat/completions \
   -d '{"model":"codex","messages":[{"role":"user","content":"Say hello."}]}'
 ```
 
-Replace `codex` with `claude`, `gemini` or `grok` for another installed CLI.
+Replace `codex` with `claude`, `gemini`, `agy` or `grok` for another installed CLI.
 [PowerShell request example](docs/installation.md#windows-powershell).
 
-New configurations include all four CLI aliases and a local Ollama connection.
+New configurations include all five CLI aliases and a local Ollama connection.
 They also include an `infra` model for [answers from Markdown documents](#ask-your-documents).
 For an existing configuration, [add the providers you need](docs/providers.md#existing-configurations).
 For a direct xAI API connection, use the optional [Grok API setup](docs/providers.md#grok-xai-api).
@@ -175,7 +176,7 @@ after reboot. [Full command and configuration guide](docs/usage.md).
 - Local API keys, request timeouts and a bounded request queue.
 
 CLI requests turn conversation history into a prompt. CLI adapters do not support
-API tool calling or sampling controls; Gemini and Grok CLI currently accept text only.
+API tool calling or sampling controls; Gemini, Antigravity and Grok CLI currently accept text only.
 Streaming delivery depends on the backend. Resend conversation history on every
 request. This is a subset of the vendor APIs; see the [compatibility guide](docs/compatibility.md).
 
@@ -185,7 +186,7 @@ callers; CLI execution uses your account and is not an OS isolation boundary.
 
 ## More
 
-- [Provider setup: Gemini, Grok and Ollama](docs/providers.md)
+- [Provider setup for Gemini, Antigravity, Grok and Ollama](docs/providers.md)
 - [Image input and generation](docs/images.md)
 - [Markdown and Obsidian RAG](docs/knowledge.md)
 - [Configuration examples](examples) · [Release packaging](docs/distribution.md)

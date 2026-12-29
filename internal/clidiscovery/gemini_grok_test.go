@@ -7,8 +7,8 @@ import (
 	"testing"
 )
 
-func TestGeminiAndGrokDiscovery(t *testing.T) {
-	for _, kind := range []string{"gemini", "grok"} {
+func TestTextCLIDiscovery(t *testing.T) {
+	for _, kind := range []string{"gemini", "agy", "grok"} {
 		t.Run(kind, func(t *testing.T) {
 			dir := t.TempDir()
 			pathCLI := executable(t, filepath.Join(dir, "path", nativeName(kind)), "native")

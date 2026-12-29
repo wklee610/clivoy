@@ -6,13 +6,14 @@ The client SDK does not choose the provider: either SDK can call any chat alias.
 Commands below assume `clivoy` is on `PATH`; from a source build, use `./clivoy`
 or `.\clivoy.exe` instead.
 
-New configurations include four local CLI aliases:
+New configurations include five local CLI aliases.
 
 | Request model | Provider | Authentication | Input |
 | --- | --- | --- | --- |
 | `codex` | Codex CLI | Existing CLI login | Text and inline images |
 | `claude` | Claude Code | Existing CLI login | Text and inline images |
 | `gemini` | Gemini CLI | Existing CLI authentication | Text |
+| `agy` | Google Antigravity CLI | Existing Antigravity CLI authentication | Text |
 | `grok` | Grok Build CLI | Existing CLI authentication | Text |
 
 Install only what you need. Clivoy does not install CLIs or perform interactive
@@ -94,6 +95,27 @@ and model settings. Gemini's own caches and session logs remain subject to its
 retention settings; temporary Clivoy files are cleaned up. See
 [compatibility](compatibility.md) and [execution controls](../SECURITY.md).
 
+## Antigravity CLI
+
+Install [Google Antigravity CLI](https://antigravity.google/docs/getting-started?tab=cli)
+and run `agy login` as the user who runs Clivoy. Check access with `agy models`.
+If you prefer API-key authentication, follow Google's
+[Gemini API key setup](https://antigravity.google/docs/install/?tab=cli).
+That setup requires both `modelProvider` set to `gemini` in the CLI settings
+and `GEMINI_API_KEY` in the server environment.
+
+Choose `agy` for the CLI default. To select a specific model, use a name
+reported by `clivoy models` such as `agy/gemini-3.1-pro-high` when available.
+The `gemini` provider continues to use Gemini CLI. Each CLI has its own command,
+authentication settings and model selectors.
+
+Clivoy uses [headless stream JSON](https://antigravity.google/docs/cli/headless/)
+for text chat and streaming. It sends one conversation per process over stdin.
+For [document answers](knowledge.md), set the alias's `provider` to `agy`
+and `knowledge` to your knowledge base name. Omitting `knowledge` gives
+ordinary chat. See [execution controls](../SECURITY.md) for session restrictions
+and the limits of isolation.
+
 ## Grok Build CLI
 
 Install the official [Grok Build CLI](https://docs.x.ai/build/overview) using the
@@ -128,11 +150,13 @@ entries you need into its existing `providers` and `models` objects:
 {
   "providers": {
     "gemini": {"type": "gemini"},
+    "agy": {"type": "agy"},
     "grok": {"type": "grok"},
     "ollama": {"type": "ollama"}
   },
   "models": {
     "gemini": {"provider": "gemini", "capabilities": ["chat"]},
+    "agy": {"provider": "agy", "capabilities": ["chat"]},
     "grok": {"provider": "grok", "capabilities": ["chat"]}
   }
 }
@@ -273,10 +297,10 @@ listing. Clivoy adds its own protocol options, so avoid conflicting output,
 session or prompt flags. RAG aliases also use only the executable and apply their
 own generation controls.
 
-Codex, Claude and Gemini also accept `work_dir`; otherwise each request uses a fresh temporary working
-directory, removed after execution. Grok always uses a fresh working directory
-and rejects `work_dir` configuration. These paths and upstream URLs are set by
-the administrator, never by API callers.
+Each request uses a temporary working directory that Clivoy removes after
+execution. Codex, Claude and Gemini can also use a configured `work_dir`.
+Antigravity and Grok reject `work_dir`. Only the administrator can set these
+paths and upstream URLs.
 
 If model `capabilities` is omitted, it defaults to `["chat"]`. Add `vision` only
 for a supported vision backend, or use `["image_generation"]` for an HTTP image

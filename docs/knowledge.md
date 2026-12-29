@@ -58,7 +58,7 @@ your existing `providers`, models, credentials and other settings:
 }
 ```
 
-`provider` refers to an existing provider entry. Change it to Claude, Gemini,
+`provider` refers to an existing provider entry. Change it to Claude, Gemini, Antigravity,
 Grok, Ollama or an OpenAI-compatible HTTP provider as needed. HTTP and Ollama
 aliases also need an upstream `model`, just like ordinary aliases. Multiple model
 aliases can share the same knowledge base and index; each alias can use a
@@ -231,7 +231,7 @@ aliases. Normal models retain those options.
 
 For RAG, Codex uses read-only execution and disables shell, app, plugin, browser,
 code-mode and related integrations; Claude has an empty tool set and no user or
-project settings sources. Gemini and Grok retain their restricted integration
+project settings sources. Gemini, Antigravity and Grok retain their restricted integration
 settings. These controls depend on the installed CLI and do not create an OS
 isolation boundary. Required options unsupported by a CLI cause an error rather
 than a retry with weaker settings.

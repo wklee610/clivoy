@@ -32,11 +32,11 @@ func NewCLI(kind string, command []string, workdir string, excludedEnv ...string
 // NewCLIWithTempDir keeps Clivoy-owned request directories and image attachments
 // in the chosen runtime directory. It does not relocate the CLI's credentials.
 func NewCLIWithTempDir(kind string, command []string, workdir, tempDir string, excludedEnv ...string) (engine.Provider, error) {
-	if kind != "codex" && kind != "claude" && kind != "gemini" && kind != "grok" {
+	if !clidiscovery.Supported(kind) {
 		return nil, fmt.Errorf("unsupported CLI provider %q", kind)
 	}
-	if kind == "grok" && workdir != "" {
-		return nil, errors.New("Grok CLI requires an isolated temporary working directory; omit workdir")
+	if (kind == "grok" || kind == "agy") && workdir != "" {
+		return nil, fmt.Errorf("%s CLI requires an isolated temporary working directory; omit workdir", kind)
 	}
 	var binary string
 	var commandArgs []string
@@ -103,7 +103,7 @@ func (p *cliProvider) Validate(req engine.Request) error {
 		return engine.Invalid("CLI providers do not support API tool calling; use an OpenAI-compatible HTTP provider")
 	}
 	for _, m := range req.Messages {
-		if p.kind == "gemini" || p.kind == "grok" {
+		if p.kind == "gemini" || p.kind == "agy" || p.kind == "grok" {
 			parts, _ := engine.ParseContent(m.Content)
 			for _, part := range parts {
 				if part.Type == "image_url" {
@@ -146,6 +146,10 @@ func (p *cliProvider) args(req engine.Request) []string {
 		if !p.hasCommandFlag("--yolo", "--dangerously-bypass-approvals-and-sandbox") {
 			args = append(args, "--sandbox", "read-only", "-c", `approval_policy="never"`)
 		}
+	} else if p.kind == "agy" {
+		args = append([]string(nil), p.commandArgs...)
+		args = append(args, "--no-server", "--disable-slash-commands", "--sandbox", "--settings", agySettings,
+			"--input-format", "stream-json", "--output-format", "stream-json")
 	} else if p.kind == "gemini" {
 		args = append([]string(nil), p.commandArgs...)
 		args = append(args, "--output-format", "stream-json", "--approval-mode", "default", "--extensions", "none")
@@ -338,6 +342,9 @@ func (p *cliParser) add(s string) error {
 	return nil
 }
 func (p *cliParser) line(line []byte) error {
+	if p.kind == "agy" {
+		return p.agyLine(line)
+	}
 	if p.kind == "gemini" {
 		return p.geminiLine(line)
 	}

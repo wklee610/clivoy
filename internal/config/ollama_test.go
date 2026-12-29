@@ -25,7 +25,7 @@ func TestDefaultOllamaProviderDoesNotAssumeInstalledModel(t *testing.T) {
 			t.Fatalf("default alias %q assumes an installed Ollama model", alias)
 		}
 	}
-	for _, name := range []string{"codex", "claude", "gemini", "grok"} {
+	for _, name := range []string{"codex", "claude", "gemini", "agy", "grok"} {
 		if p := c.Providers[name]; !p.IsCLI() || !p.SupportsNativeModels() || c.Models[name].Provider != name {
 			t.Fatalf("adding Ollama changed the existing %s default", name)
 		}
@@ -94,7 +94,7 @@ func TestLoadOllamaConfiguration(t *testing.T) {
 }
 
 func TestAliaslessConfigurationRequiresNativeModelProvider(t *testing.T) {
-	for _, kind := range []string{"codex", "claude", "gemini", "grok", "ollama", "openai"} {
+	for _, kind := range []string{"codex", "claude", "gemini", "agy", "grok", "ollama", "openai"} {
 		t.Run(kind, func(t *testing.T) {
 			c := Default()
 			p := Provider{Type: kind}

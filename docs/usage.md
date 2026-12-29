@@ -80,6 +80,7 @@ For Chat Completions, Responses and Messages, set `model` to
 | `claude/opus` | Claude's Opus selector |
 | `claude/claude-sonnet-4-6` | A specific Claude model ID |
 | `gemini/flash` | Gemini's Flash selector |
+| `agy/<model-id>` | An Antigravity model from `agy models` |
 | `grok/<model-id>` | A native model supported by Grok Build |
 | `ollama/llama3.2:3b` | The `llama3.2:3b` model installed in Ollama |
 
@@ -91,7 +92,8 @@ missing Ollama models. Generic `openai` HTTP backends and image generation
 continue to use configured aliases only.
 To keep a stable public alias, set its existing `provider` and `model` fields;
 see [the local configuration example](../examples/clivoy.local.json).
-See [Gemini](providers.md#gemini-cli) and [Grok](providers.md#grok-build-cli)
+See [Gemini](providers.md#gemini-cli), [Antigravity](providers.md#antigravity-cli)
+and [Grok](providers.md#grok-build-cli)
 setup for their available selectors and authentication.
 [Ollama setup](providers.md#ollama) covers server startup, model downloads and
 optional aliases for vision models.
@@ -349,7 +351,7 @@ python3 scripts/test_clivoy.py
 ```
 
 For a `PATH` installation, use `clivoy auth`. Edit `model=` in the script to use
-`codex`, `claude/sonnet`, `gemini/flash`, `grok`, or `ollama/<installed-model>`.
+`codex`, `claude/sonnet`, `gemini/flash`, `agy`, `grok`, or `ollama/<installed-model>`.
 Its initial `ollama/gpt-oss:20b` value requires that model to be installed in your
 running Ollama server; change it to match your setup. The example makes one real
 model request. For another server, edit its `base_url=` as well.

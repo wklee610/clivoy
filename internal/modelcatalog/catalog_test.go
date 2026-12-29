@@ -28,6 +28,26 @@ func TestMain(m *testing.M) {
 			os.Exit(10)
 		}
 	}
+	if mode == "agy" || mode == "agy-error" {
+		if strings.Join(os.Args[1:], " ") != "--no-server models" {
+			os.Exit(11)
+		}
+		fmt.Println("Fetching available models...")
+		fmt.Println("gemini-test-high    Example (High)")
+		fmt.Println("gemini-test-high    Duplicate")
+		fmt.Println("example-other\tOther")
+		fmt.Println("--bad          Ignore")
+		if mode == "agy-error" {
+			fmt.Fprintln(os.Stderr, "private-cli-credential")
+			os.Exit(1)
+		}
+		os.Exit(0)
+	}
+	if mode == "agy-oversize" {
+		fmt.Println("example-good\tExample")
+		fmt.Print(strings.Repeat("x", maxCatalogBytes+1))
+		os.Exit(0)
+	}
 	if mode == "hang" {
 		time.Sleep(time.Minute)
 		os.Exit(2)
@@ -148,8 +168,8 @@ func TestDiscoverMissingCacheAndClaudeAliasesDoNotRequireCLI(t *testing.T) {
 	}
 }
 
-func TestGeminiAndGrokRefreshDoesNotSubstituteLocalSelectors(t *testing.T) {
-	for _, kind := range []string{"gemini", "grok"} {
+func TestTextCLIRefreshDoesNotSubstituteLocalSelectors(t *testing.T) {
+	for _, kind := range []string{"gemini", "agy", "grok"} {
 		local, err := Discover(context.Background(), kind, "/must-not-run")
 		if err != nil {
 			t.Fatal(err)
@@ -227,6 +247,37 @@ func TestRefreshUsesMetadataOnlyAndHandlesPagination(t *testing.T) {
 	}
 	if models[0].ID != "sonnet[1m]" {
 		t.Fatalf("missing metadata selector: %+v", models)
+	}
+}
+
+func TestAgyCatalogUsesOnlySuccessfulModelListings(t *testing.T) {
+	binary, err := os.Executable()
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("CLIVOY_API_KEY", "private-gateway")
+	t.Setenv("CUSTOM_UPSTREAM", "private-upstream")
+	t.Setenv("CLIVOY_MODELCATALOG_TEST", "agy")
+	models, err := Refresh(context.Background(), "agy", binary, "custom_upstream")
+	want := []Model{
+		{ID: "example-other", Name: "Other", Capabilities: []string{"chat"}},
+		{ID: "gemini-test-high", Name: "Example (High)", Capabilities: []string{"chat"}},
+	}
+	if err != nil || !reflect.DeepEqual(models, want) {
+		t.Fatalf("unexpected catalog: %+v, %v", models, err)
+	}
+	for _, mode := range []string{"agy-error", "agy-oversize"} {
+		t.Setenv("CLIVOY_MODELCATALOG_TEST", mode)
+		models, err = Refresh(context.Background(), "agy", binary, "custom_upstream")
+		if err == nil || len(models) != 0 || strings.Contains(err.Error(), "private-cli-credential") {
+			t.Fatalf("%s exposed a failed catalog: %+v, %v", mode, models, err)
+		}
+	}
+	t.Setenv("CLIVOY_MODELCATALOG_TEST", "hang")
+	ctx, cancel := context.WithTimeout(context.Background(), 100*time.Millisecond)
+	defer cancel()
+	if _, err := Refresh(ctx, "agy", binary, "custom_upstream"); !errors.Is(err, context.DeadlineExceeded) {
+		t.Fatalf("model listing ignored deadline: %v", err)
 	}
 }
 

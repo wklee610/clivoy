@@ -20,7 +20,7 @@ archives and DEBs. `go install` uses the public Git repository/Go module proxy;
 GitHub Packages does not provide a separate Go package registry.
 
 The minimum Go version for a source build is 1.25.0. Binary users do not need
-Go. The gateway does not install Codex CLI, Claude Code, Gemini CLI, Grok Build,
+Go. The gateway does not install Codex CLI, Claude Code, Gemini CLI, Antigravity CLI, Grok Build,
 Ollama, LiteLLM or vLLM; configure the providers you need separately. A successful cross-build
 does not substitute for native testing: CI runs tests on Linux, macOS, and
 Windows hosted runners and cross-builds all six OS/architecture combinations.
